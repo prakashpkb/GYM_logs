@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iron Log — Training Tracker</title>
+  <meta name="description" content="A personal gym training log to track workouts and progress.">
+  <meta name="color-scheme" content="light">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 7H6V17H4C3.44772 17 3 16.5523 3 16V8C3 7.44772 3.44772 7 4 7Z" fill="currentColor"/>
+            <path d="M20 7H18V17H20C20.5523 17 21 16.5523 21 16V8C21 7.44772 20.5523 7 20 7Z" fill="currentColor"/>
+            <rect x="7" y="6" width="2.5" height="12" rx="0.8" fill="currentColor"/>
+            <rect x="14.5" y="6" width="2.5" height="12" rx="0.8" fill="currentColor"/>
+            <rect x="9.5" y="10.75" width="5" height="2.5" rx="0.5" fill="currentColor" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <p class="brand-name">Iron Log</p>
+          <p class="brand-tag">your training notebook</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item is-active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="log">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>
+          </span>
+          <span class="nav-label">Log workout</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <span class="nav-label">History</span>
+        </button>
+        <button class="nav-item" data-view="progress">
+          <span class="nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-7"/></svg>
+          </span>
+          <span class="nav-label">Progress</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-tools">
+        <p class="sidebar-tools-label">Your data</p>
+        <p class="sidebar-tools-note">Stored privately in this browser. Export a backup anytime.</p>
+        <div class="unit-row">
+          <label class="unit-label" for="unit-select">Units</label>
+          <select id="unit-select" class="input input-select input-compact unit-select">
+            <option value="kg">kg</option>
+            <option value="lb">lb</option>
+          </select>
+        </div>
+        <div class="sidebar-tools-actions">
+          <button class="btn-ghost" id="btn-export" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 17v2h16v-2"/></svg>
+            <span>Export</span>
+          </button>
+          <button class="btn-ghost" id="btn-import-trigger" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M4 17v2h16v-2"/></svg>
+            <span>Import</span>
+          </button>
+          <input type="file" id="import-file" accept=".json,application/json" class="sr-only" aria-label="Import backup file">
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <p class="sidebar-foot-text">
+          <span class="sidebar-foot-dot" aria-hidden="true"></span>
+          <span id="save-status">All changes saved locally</span>
+        </p>
+      </div>
+    </aside>
+
+    <!-- Mobile header -->
+    <header class="mobile-header">
+      <div class="mobile-brand">
+        <div class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 7H6V17H4C3.44772 17 3 16.5523 3 16V8C3 7.44772 3.44772 7 4 7Z" fill="currentColor"/>
+            <path d="M20 7H18V17H20C20.5523 17 21 16.5523 21 16V8C21 7.44772 20.5523 7 20 7Z" fill="currentColor"/>
+            <rect x="7" y="6" width="2.5" height="12" rx="0.8" fill="currentColor"/>
+            <rect x="14.5" y="6" width="2.5" height="12" rx="0.8" fill="currentColor"/>
+            <rect x="9.5" y="10.75" width="5" height="2.5" rx="0.5" fill="currentColor" opacity="0.7"/>
+          </svg>
+        </div>
+        <span class="mobile-brand-name">Iron Log</span>
+      </div>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Mobile nav drawer -->
+    <div class="mobile-nav" id="mobile-nav" aria-hidden="true">
+      <div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>
+      <div class="mobile-nav-panel">
+        <div class="mobile-nav-header">
+          <span class="mobile-nav-title">Menu</span>
+          <button class="mobile-nav-close" id="mobile-nav-close" type="button" aria-label="Close menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <nav class="mobile-nav-list" aria-label="Mobile navigation">
+          <button class="mobile-nav-item is-active" data-view="dashboard">Dashboard</button>
+          <button class="mobile-nav-item" data-view="log">Log workout</button>
+          <button class="mobile-nav-item" data-view="history">History</button>
+          <button class="mobile-nav-item" data-view="progress">Progress</button>
+        </nav>
+        <div class="mobile-nav-tools">
+          <p class="sidebar-tools-label">Your data</p>
+          <div class="unit-row">
+            <label class="unit-label" for="unit-select-mobile">Units</label>
+            <select id="unit-select-mobile" class="input input-select input-compact unit-select">
+              <option value="kg">kg</option>
+              <option value="lb">lb</option>
+            </select>
+          </div>
+          <div class="sidebar-tools-actions">
+            <button class="btn-ghost" id="btn-export-mobile" type="button">Export backup</button>
+            <button class="btn-ghost" id="btn-import-trigger-mobile" type="button">Import backup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- ============ DASHBOARD VIEW ============ -->
+      <section class="view" id="view-dashboard">
+        <div class="page-header">
+          <div>
+            <p class="page-kicker" id="greeting">Welcome back</p>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">A clear look at your training.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-primary" id="btn-quick-log" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Log workout</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <p class="stat-label">This week</p>
+            <p class="stat-value" id="stat-week">0</p>
+            <p class="stat-meta" id="stat-week-meta">workouts</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">This month</p>
+            <p class="stat-value" id="stat-month">0</p>
+            <p class="stat-meta" id="stat-month-meta">workouts</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Total logged</p>
+            <p class="stat-value" id="stat-total">0</p>
+            <p class="stat-meta">workouts</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Last session</p>
+            <p class="stat-value stat-value-text" id="stat-last">—</p>
+            <p class="stat-meta" id="stat-last-meta">no workouts yet</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Recent workouts</h2>
+                <p class="panel-subtitle">Your latest sessions at a glance.</p>
+              </div>
+              <button class="btn-link" id="btn-see-all-history" type="button">See all</button>
+            </div>
+            <div class="panel-body" id="dashboard-recent">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Personal records</h2>
+                <p class="panel-subtitle">Your heaviest lifts, by exercise.</p>
+              </div>
+              <button class="btn-link" id="btn-see-progress" type="button">View progress</button>
+            </div>
+            <div class="panel-body" id="dashboard-prs">
+              <!-- filled by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ============ LOG WORKOUT VIEW ============ -->
+      <section class="view" id="view-log" hidden>
+        <div class="page-header">
+          <div>
+            <p class="page-kicker">Training session</p>
+            <h1 class="page-title" id="log-title">Log a workout</h1>
+            <p class="page-subtitle" id="log-subtitle">Record what you did. Future you will thank you.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-secondary" id="btn-cancel-edit" type="button" hidden>Cancel</button>
+          </div>
+        </div>
+
+        <div class="log-layout">
+          <div class="panel panel-form">
+            <div class="form-section">
+              <div class="form-row form-row-2">
+                <div class="field">
+                  <label class="field-label" for="workout-date">Date</label>
+                  <input type="date" id="workout-date" class="input">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="workout-name">Workout name <span class="field-optional">(optional)</span></label>
+                  <input type="text" id="workout-name" class="input" placeholder="e.g. Push day, Legs, Upper body" maxlength="60">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="workout-notes">Notes <span class="field-optional">(optional)</span></label>
+                <textarea id="workout-notes" class="input input-textarea" rows="2" placeholder="How did it feel? Anything to remember?" maxlength="400"></textarea>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-header">
+                <div>
+                  <h2 class="form-section-title">Exercises</h2>
+                  <p class="form-section-subtitle">Add each exercise and the sets you completed.</p>
+                </div>
+                <button class="btn-secondary btn-small" id="btn-add-exercise" type="button">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Add exercise</span>
+                </button>
+              </div>
+
+              <div class="exercise-list" id="exercise-list">
+                <!-- exercise cards injected here -->
+              </div>
+
+              <div class="exercise-list-empty" id="exercise-empty">
+                <p class="exercise-empty-text">No exercises yet.</p>
+                <button class="btn-secondary" id="btn-add-exercise-empty" type="button">Add your first exercise</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <p class="form-actions-note" id="log-form-note">Your workout is saved to this browser.</p>
+              <div class="form-actions-buttons">
+                <button class="btn-secondary" id="btn-discard-workout" type="button">Clear</button>
+                <button class="btn-primary" id="btn-save-workout" type="button">
+                  <span>Save workout</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="log-side">
+            <div class="panel panel-soft">
+              <div class="panel-header panel-header-compact">
+                <div>
+                  <h2 class="panel-title panel-title-sm">Quick tips</h2>
+                </div>
+              </div>
+              <div class="panel-body">
+                <ul class="tips-list">
+                  <li class="tips-item"><span class="tips-bullet" aria-hidden="true"></span><span>Log the weight you actually lifted, even on off days. Honest data is useful data.</span></li>
+                  <li class="tips-item"><span class="tips-bullet" aria-hidden="true"></span><span>Use the same exercise names over time so your progress charts stay clean (autocomplete will help).</span></li>
+                  <li class="tips-item"><span class="tips-bullet" aria-hidden="true"></span><span>Export a backup every now and then. Your data lives in this browser only.</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="panel panel-soft" id="recent-exercises-panel">
+              <div class="panel-header panel-header-compact">
+                <div>
+                  <h2 class="panel-title panel-title-sm">Recent exercises</h2>
+                  <p class="panel-subtitle">Tap to add to this workout.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="recent-exercise-chips" id="recent-exercise-chips">
+                  <!-- chips -->
+                </div>
+                <p class="muted-note" id="recent-exercises-empty">Exercises you log will show up here for quick adding.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HISTORY VIEW ============ -->
+      <section class="view" id="view-history" hidden>
+        <div class="page-header">
+          <div>
+            <p class="page-kicker">Training history</p>
+            <h1 class="page-title">History</h1>
+            <p class="page-subtitle">Every session you’ve logged, in one place.</p>
+          </div>
+          <div class="page-header-actions">
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="text" id="history-search" class="input input-search" placeholder="Search exercises or notes..." aria-label="Search history">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">All workouts</h2>
+              <p class="panel-subtitle" id="history-count">0 workouts</p>
+            </div>
+            <div class="filter-row">
+              <label class="filter-label" for="history-sort">Sort</label>
+              <select id="history-sort" class="input input-select">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body panel-body-flush" id="history-list">
+            <!-- history items -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PROGRESS VIEW ============ -->
+      <section class="view" id="view-progress" hidden>
+        <div class="page-header">
+          <div>
+            <p class="page-kicker">Progress</p>
+            <h1 class="page-title">Exercise progress</h1>
+            <p class="page-subtitle">See how your lifts are moving over time.</p>
+          </div>
+        </div>
+
+        <div class="progress-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Choose an exercise</h2>
+                <p class="panel-subtitle">Pick one to see your trend and personal best.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="field">
+                <label class="field-label" for="progress-exercise">Exercise</label>
+                <select id="progress-exercise" class="input input-select">
+                  <option value="">Select an exercise...</option>
+                </select>
+              </div>
+              <div class="exercise-picker-list" id="exercise-picker-list">
+                <!-- clickable exercise list -->
+              </div>
+            </div>
+          </div>
+
+          <div class="panel progress-detail">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="progress-title">No exercise selected</h2>
+                <p class="panel-subtitle" id="progress-subtitle">Select an exercise to see your progress.</p>
+              </div>
+              <div class="progress-pr-badge" id="progress-pr-badge" hidden>
+                <span class="progress-pr-label">PR</span>
+                <span class="progress-pr-value" id="progress-pr-value">—</span>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="progress-stats" id="progress-stats">
+                <div class="progress-stat">
+                  <p class="progress-stat-label">Sessions</p>
+                  <p class="progress-stat-value" id="progress-sessions">0</p>
+                </div>
+                <div class="progress-stat">
+                  <p class="progress-stat-label">Best weight</p>
+                  <p class="progress-stat-value" id="progress-best">—</p>
+                </div>
+                <div class="progress-stat">
+                  <p class="progress-stat-label">Best volume</p>
+                  <p class="progress-stat-value" id="progress-best-volume">—</p>
+                </div>
+                <div class="progress-stat">
+                  <p class="progress-stat-label">Last performed</p>
+                  <p class="progress-stat-value" id="progress-last">—</p>
+                </div>
+              </div>
+
+              <div class="chart-wrap">
+                <div class="chart-header">
+                  <p class="chart-title">Top weight over time</p>
+                  <p class="chart-subtitle">Heaviest set per session</p>
+                </div>
+                <div class="chart" id="progress-chart">
+                  <div class="chart-empty" id="chart-empty">
+                    <p>Log a few sessions to see your trend here.</p>
+                  </div>
+                  <svg id="progress-chart-svg" class="chart-svg" viewBox="0 0 720 280" preserveAspectRatio="none" aria-label="Progress chart" role="img"></svg>
+                </div>
+              </div>
+
+              <div class="progress-history">
+                <div class="progress-history-header">
+                  <p class="chart-title">Session history</p>
+                  <p class="chart-subtitle" id="progress-history-count">0 sessions</p>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Sets</th>
+                        <th>Best set</th>
+                        <th>Volume</th>
+                      </tr>
+                    </thead>
+                    <tbody id="progress-history-body">
+                      <!-- rows -->
+                    </tbody>
+                  </table>
+                  <div class="table-empty" id="progress-history-empty">No sessions recorded for this exercise yet.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <p class="app-footer-left">Iron Log — personal training notebook</p>
+        <p class="app-footer-right">Data stays in your browser. <button class="btn-link btn-link-inline" id="btn-export-footer" type="button">Export a backup</button></p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Confirm modal -->
+  <div class="modal" id="confirm-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="confirm-modal-backdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirm-modal-title">Are you sure?</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-message" id="confirm-modal-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="confirm-modal-cancel" type="button">Cancel</button>
+        <button class="btn-danger" id="confirm-modal-confirm" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
