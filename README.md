@@ -2,7 +2,7 @@
 
 A personal gym training log for tracking workouts and progress. It's a simple static site (no server, no account) that stores your data privately in your browser.
 
-Built for one person: you.
+Built for one person: Prakash
 
 ## What it does
 
